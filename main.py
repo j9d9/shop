@@ -18,6 +18,9 @@ dp.include_router(h07_cart_quantity.router)
 dp.include_router(h08_add_to_cart.router)
 dp.include_router(h09_open_cart.router)
 dp.include_router(h10_confirm_order.router)
+dp.include_router(h11_cart_moodify.router)
+dp.include_router(h12_settings.router)
+dp.include_router(h13_language.router)
 
 async def main():
     await dp.start_polling(bot)

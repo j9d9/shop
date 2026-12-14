@@ -211,7 +211,14 @@ def db_get_product_for_delete(chat_id):
         return session.execute(query).fetchall()
 
 def db_increase_product_quantity(finally_cart_id):
-    pass
+    with get_session() as session:
+        item = session.execute(select(FinallyCarts).where(FinallyCarts.id == finally_cart_id)).scalar_one_or_none()
 
 def db_decrease_product_quantity(finally_cart_id):
+    pass
+
+def db_decrease_product_quantity(cart_id):
+    pass
+
+def db_update_user_language(telegram_id, lang):
     pass
