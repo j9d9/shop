@@ -3,7 +3,7 @@ from aiogram import Bot, Dispatcher
 from config import TOKEN
 
 from handlers import h01_start, h02_get_contact, h03_order_handler, h04_categories, h05_navigation, h07_cart_quantity, \
-    h06_product_detail, h08_add_to_cart, h09_open_cart, h10_confirm_order
+    h06_product_detail, h08_add_to_cart, h09_open_cart, h10_confirm_order, h11_cart_moodify, h12_settings, h13_language
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()

@@ -10,9 +10,7 @@ from database.utils import db_get_all_category, db_get_finally_price, db_get_pro
 
     builder = InlineKeyboardBuilder()
     builder.button(text= f'корзина заказа ({total_price if total_price else 0}₽)',
-    builder.button(text=f'корзина заказа ({total_price if total_price else 0}₽)',
-                   callback_data='корзина заказа'
-                  )
+    builder.button(text=f'корзина заказа ({total_price if total_price else 0}₽)', callback_data='корзина заказа')
     [builder.button(text=category.category_name, callback_data= f'category_{category.id}') for category in categories]
                    )
     [builder.button(text=category.category_name, callback_data=f'category_{category.id}') for category in categories]
@@ -50,7 +48,6 @@ def cart_actions_kb():
     )
     builder.adjust(1, 2)
     return builder.as_markup()
-    return builder.as_markup()
 
 
 def get_settings_kb():
@@ -70,4 +67,12 @@ def get_language_kb():
     builder.button(text='english', callback_data='lang_en')
     builder.button(text="назад", callback_data='settings_menu')
     builder.adjust(1)
+    return builder.as_markup()
+
+
+def db_get_delete_confirm():
+    builder = InlineKeyboardBuilder()
+    bulder.button(text='да', callback_data='confirm_delete')
+    bulder.button(text='нет, callback_data='settings_menu')
+    builder.adjust(2)
     return builder.as_markup()

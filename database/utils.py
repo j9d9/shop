@@ -1,3 +1,4 @@
+from aiogram.exceptions import TelegramBadRequest
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from database.base import engine
@@ -211,14 +212,60 @@ def db_get_product_for_delete(chat_id):
         return session.execute(query).fetchall()
 
 def db_increase_product_quantity(finally_cart_id):
+    '''Увеличение кол-ва товаров в корзине'''
     with get_session() as session:
         item = session.execute(select(FinallyCarts).where(FinallyCarts.id == finally_cart_id)).scalar_one_or_none()
+        if not item:
+            return False
+        product = session.execute(select(Products).where(Products.product_name == item.product_name)).scalar_one_or_none()
+        if not product:
+            return False
+
+        item.quantity += 1
+        item.final_price = float(product.price) * item.quantity
+        session.commit()
+        return True
 
 def db_decrease_product_quantity(finally_cart_id):
-    pass
+    '''Уменьшение кол-ва товаров в корзине'''
+    with get_session() as session:
+        item = session.execute(select(FinallyCarts).where(FinallyCarts.id == finally_cart_id)).scalar_one_or_none()
+        if not item:
+            return False
+        product = session.execute(
+            select(Products).where(Products.product_name == item.product_name)).scalar_one_or_none()
+        if not product:
+            return False
 
-def db_decrease_product_quantity(cart_id):
-    pass
+        item.quantity -= 1
+        if item.quantity <= 0:
+            session.delete(item)
+        else:
+            item.final_price = float(product.price) * item.quantity
+        session.commit()
+        return True
 
-def db_update_user_language(telegram_id, lang):
-    pass
+def update_user(telegram_id, new_lang):
+    with get_session() as session:
+        session.execute(
+            update(Users).where(Users.telegram == telegram_id).values(language = new_lang)
+        )
+        session.commit()
+
+def db_delete_user_by_telegram_id(telegram_id):
+    try:
+        with get_session() as session:
+            user = session.scalar(select(Users).where(Users.telegram == telegram_id))
+            if not user:
+                return False
+            cart = session.scalar(select(Carts).where(Carts.user_id == user.id))
+            if cart:
+                session.execute(delete(Orders).where(Orders.cart_id == cart.id))
+                session.execute(delete(FinallyCarts).where(FinallyCarts.id == cart.id))
+                session.execute(delete(Carts).where(Carts.id == cart.id))
+
+            session.execute(delete(Users).where(Users.id == user.id))
+            session.commit()
+            return True
+    except TelegramBadRequest:
+        pass
